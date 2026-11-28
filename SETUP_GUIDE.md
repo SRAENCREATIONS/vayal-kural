@@ -13,7 +13,7 @@ Think of it as three parts working together:
 | Part | What it does | Where it lives |
 |---|---|---|
 | **The voice** (ElevenLabs agent "Vayal Kural - farmer helpline (pilot)") | Talks to the farmer in Tamil using the Ishwari voice. Gemini 3.8 Flash is its brain. | Your ElevenLabs account |
-| **The helper server** | When the voice needs a fact (spray advice, a price, a deadline) it asks this server, and the server also saves call records. | Google Cloud Run (your Google Cloud account) |
+| **The helper server** | When the voice needs a fact (spray advice, a price, a deadline) it asks this server, and the server also saves call records. | Render (free plan, like your restaurant server) |
 | **The Google Sheet** | The "office register". The officer approves sprays here, someone types prices here, and every call and callback request lands here. | Your Google Drive |
 
 How one call flows:
@@ -73,26 +73,29 @@ called **YOUR-SECRET**. You will paste it in three places. Don't share it in cha
    **PRICE-KEY**.
    (Without it, prices only come from the **Prices_Manual** tab.)
 
-### Step D: Put the server on Google Cloud Run
+### Step D: Put the server on Render (free)
 
-The Google Cloud tool ("gcloud") is installed on this PC. In a terminal:
+(We planned Google Cloud Run first, but Google refused to set up billing, so we
+moved to Render, the same place as your restaurant server.)
 
-1. Run `gcloud auth login`. A browser opens. **You** sign in to Google.
-2. Tell me your Google Cloud **project ID**, or let me list your projects. Cloud
-   Run needs billing switched on in that project. The pilot's traffic should fit
-   inside Google's free monthly allowance, but Google asks for a billing account
-   anyway. **I won't switch on billing or buy anything for you.**
-3. I then run the upload (deploy) command. When Google asks for the settings,
-   you type the three secret values yourself:
+The code is in your **private** GitHub repository
+`https://github.com/SRAENCREATIONS/vayal-kural`.
+
+1. Sign in at **dashboard.render.com**.
+2. Click **New + → Blueprint**. Pick the `vayal-kural` repository. If you don't
+   see it, click **Configure GitHub** and allow Render to see it.
+3. Render reads the `render.yaml` file and shows a service called **vayal-kural**.
+   It asks for three values. Type them in yourself:
    `VAYAL_SECRET` = YOUR-SECRET, `SHEET_URL` = SHEET-URL, `DATA_GOV_API_KEY` = PRICE-KEY.
-   Command (from the `backend` folder):
-   ```
-   gcloud run deploy vayal-kural --source . --region asia-south1 --allow-unauthenticated --min-instances 0
-   ```
-   then set the secrets in the Cloud Run console: **Edit & deploy new revision →
-   Variables & Secrets**.
-4. Google prints a web address like `https://vayal-kural-xxxx.asia-south1.run.app`.
-   Send me that address (it is not secret). I'll point the voice's tools at it.
+   (If you don't have the Sheet or price key yet, you can fill these in later under
+   **Environment** on the service page. Until `SHEET_URL` is set, nothing gets saved.)
+4. Click **Apply**. After a few minutes the service shows **Live** with an address
+   like `https://vayal-kural-xxxx.onrender.com`. Send me that address (it is not
+   secret) and I'll point the voice's tools at it.
+
+Free Render servers "sleep" after about 15 minutes with no calls. The next call
+then waits about 30–50 seconds while the server wakes up. A paid Render plan
+removes this; I'll never buy one without asking you.
 
 ### Step E: Give ElevenLabs the secret
 
