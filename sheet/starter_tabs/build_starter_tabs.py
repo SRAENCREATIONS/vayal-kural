@@ -201,10 +201,13 @@ adv(id="ONION-PURPLEBLOTCH", crop="onion", problem_en="Purple blotch", problem_t
 
 DEADLINE_COLS = ["id", "scheme_en", "scheme_ta", "crop", "district", "last_date", "details_ta", "source_url", "approved"]
 DEADLINES = [
-    {"id": "EXAMPLE-PMFBY-SAMBA", "scheme_en": "PMFBY crop insurance - Samba/Thaladi paddy (FILL FROM CURRENT NOTICE)",
-     "scheme_ta": "பிரதம மந்திரி பயிர் காப்பீடு - சம்பா நெல்", "crop": "paddy", "district": "Thanjavur",
-     "last_date": "", "details_ta": "அருகிலுள்ள பொது சேவை மையம் அல்லது வங்கியில் பதிவு செய்யுங்கள். ஆதார், சிட்டா அடங்கல், வங்கிப் புத்தகம் கொண்டு செல்லுங்கள்.",
-     "source_url": "https://pmfby.gov.in", "approved": "NO"},
+    # Original date 15 Nov 2026 (Thanjavur Collector); extended to 1 Dec 2026.
+    # Extension confirmed by the project owner on 2026-11-29.
+    {"id": "PMFBY-SAMBA-2026", "scheme_en": "PMFBY crop insurance - Samba/Thaladi paddy",
+     "scheme_ta": "பிரதம மந்திரி பயிர் காப்பீடு - சம்பா/தாளடி நெல்", "crop": "paddy", "district": "Thanjavur",
+     "last_date": "2026-12-01", "details_ta": "அருகிலுள்ள பொது சேவை மையம் அல்லது வங்கியில் பதிவு செய்யுங்கள். ஆதார், சிட்டா அடங்கல், வங்கிப் புத்தகம் கொண்டு செல்லுங்கள்.",
+     "source_url": "https://www.superprep.io/current-affairs/tamil-nadu-extends-samba-paddy-crop-insurance-deadline-till-december-1-2026 (extension confirmed by project owner 2026-11-29)",
+     "approved": "YES"},
 ]
 
 PRICE_COLS = ["date", "market", "commodity", "variety", "unit", "min_price", "max_price", "modal_price", "entered_by"]
