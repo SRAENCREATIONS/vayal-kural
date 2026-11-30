@@ -83,4 +83,21 @@ def make_sheet():
         return RemoteSheet(url, os.environ.get("VAYAL_SECRET", ""))
     # On Vercel only /tmp is writable (and it is wiped often): set SHEET_URL there.
     default = Path("/tmp/vayal_local_data") if os.environ.get("VERCEL") else Path(__file__).parent / "local_data"
-    return LocalSheet(Path(os.environ.get("LOCAL_DATA_DIR", default)))
+    folder = Path(os.environ.get("LOCAL_DATA_DIR", default))
+    seed_missing_tabs(folder)
+    return LocalSheet(folder)
+
+
+SEED_DIR = Path(__file__).parent / "seed_data"
+
+
+def seed_missing_tabs(folder: Path) -> None:
+    """Until the Google Sheet is connected, start from the starter tabs
+    (all spray advice unapproved; confirmed deadlines approved)."""
+    if not SEED_DIR.is_dir():
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    for src in SEED_DIR.glob("*.csv"):
+        dst = folder / src.name
+        if not dst.exists():
+            dst.write_bytes(src.read_bytes())

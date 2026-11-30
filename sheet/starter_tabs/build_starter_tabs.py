@@ -221,12 +221,17 @@ FOLLOWUP_COLS = ["date", "farmer_phone", "conversation_id", "followed_advice", "
                  "crop_loss_avoided_rs", "price_realised_rs_per_unit", "input_cost_saved_rs", "notes", "entered_by"]
 
 
+SEED = HERE.parents[1] / "backend" / "seed_data"  # copy the server uses until the Sheet is connected
+
+
 def write(name, cols, rows):
-    with open(HERE / f"{name}.csv", "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
-        w.writeheader()
-        for r in rows:
-            w.writerow(r)
+    SEED.mkdir(parents=True, exist_ok=True)
+    for folder in (HERE, SEED):
+        with open(folder / f"{name}.csv", "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            for r in rows:
+                w.writerow(r)
 
 
 if __name__ == "__main__":
