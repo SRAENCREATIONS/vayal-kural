@@ -81,5 +81,6 @@ def make_sheet():
     url = os.environ.get("SHEET_URL", "").strip()
     if url:
         return RemoteSheet(url, os.environ.get("VAYAL_SECRET", ""))
-    default = Path(__file__).parent / "local_data"
+    # On Vercel only /tmp is writable (and it is wiped often): set SHEET_URL there.
+    default = Path("/tmp/vayal_local_data") if os.environ.get("VERCEL") else Path(__file__).parent / "local_data"
     return LocalSheet(Path(os.environ.get("LOCAL_DATA_DIR", default)))
