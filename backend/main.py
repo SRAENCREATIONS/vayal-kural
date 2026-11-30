@@ -128,6 +128,13 @@ class LogIn(BaseModel):
 
 
 # ---------------- tools ----------------
+@app.get("/")
+def home():
+    return {"service": "Vayal Kural helper server", "status": "running",
+            "note": "This server answers the Vayal Kural voice agent. It is not a website.",
+            "today": today_ist().isoformat()}
+
+
 @app.get("/health")
 def health():
     return {"ok": True, "today": today_ist().isoformat()}
