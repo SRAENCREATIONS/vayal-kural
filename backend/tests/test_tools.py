@@ -111,13 +111,14 @@ def test_context_deadlines_and_repeat_caller(client):
     ])
     ctx = client.post("/tools/get_caller_context", json={"farmer_phone": "9876543210"}).json()
     assert ctx["farmer"]["name"] == "Murugan" and ctx["previous_calls"] == 0
-    assert [d["days_left"] for d in ctx["upcoming_deadlines"]] == [9]
+    # 0 = the real PMFBY Samba deadline (2026-12-01) in the starter data; 9 = this test's row
+    assert [d["days_left"] for d in ctx["upcoming_deadlines"]] == [0, 9]
     client.post("/tools/log_call", json={"farmer_phone": "+919876543210", "topic": "pest", "helped": "YES"})
     client.post("/tools/log_call", json={"farmer_phone": "9876543210", "topic": "price", "helped": "NO"})
     calls = list(csv.DictReader(open(client.data / "Calls.csv", encoding="utf-8-sig")))
     assert [c["is_repeat_caller"] for c in calls] == ["NO", "YES"]
     rem = client.get("/admin/reminders?days=10").json()
-    assert rem["count"] == 1 and rem["recipients"][0]["days_left"] == 9
+    assert rem["count"] == 2 and [r["days_left"] for r in rem["recipients"]] == [0, 9]
 
 
 def test_callback_saved(client):
