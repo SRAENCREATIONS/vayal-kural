@@ -29,8 +29,32 @@ var WRITABLE = { Calls: true, Callbacks: true };
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Vayal Kural")
     .addItem("Create missing tabs", "createTabs")
+    .addItem("Load starter data (only into empty tabs)", "loadStarterData")
     .addItem("Send test email to officer", "testEmail")
     .addToUi();
+}
+
+var STARTER_URL = "https://raw.githubusercontent.com/SRAENCREATIONS/vayal-kural/main/sheet/starter_tabs/";
+
+/** Fills Advisories and Deadlines from the project's starter files, but only
+ *  when a tab has nothing below its header, so officer edits are never overwritten. */
+function loadStarterData() {
+  createTabs();
+  var ss = SpreadsheetApp.getActive();
+  var loaded = [];
+  ["Advisories", "Deadlines"].forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (sh.getLastRow() > 1) return;
+    var text = UrlFetchApp.fetch(STARTER_URL + name + ".csv").getContentText("UTF-8").replace(/^﻿/, "");
+    var rows = Utilities.parseCsv(text);
+    if (rows.length < 2) return;
+    var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    var idx = head.map(function (h) { return rows[0].indexOf(h); });
+    var out = rows.slice(1).map(function (r) { return idx.map(function (i) { return i < 0 ? "" : r[i]; }); });
+    sh.getRange(2, 1, out.length, head.length).setValues(out);
+    loaded.push(name + " (" + out.length + " rows)");
+  });
+  SpreadsheetApp.getUi().alert(loaded.length ? "Loaded: " + loaded.join(", ") : "Nothing loaded: the tabs already have data.");
 }
 
 function createTabs() {
