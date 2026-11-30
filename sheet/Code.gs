@@ -5,7 +5,8 @@
  * emails the agriculture officer whenever a farmer asks for a callback.
  *
  * Settings (Apps Script > Project Settings > Script properties):
- *   VAYAL_SECRET   - the same secret phrase you put in Cloud Run and ElevenLabs
+ *   VAYAL_SECRET   - the same secret phrase you put in Vercel and ElevenLabs
+ *                    (easiest: Sheet menu Vayal Kural > Set secret password)
  *   OFFICER_EMAIL  - who gets the callback emails (comma-separate several)
  */
 
@@ -30,8 +31,39 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu("Vayal Kural")
     .addItem("Create missing tabs", "createTabs")
     .addItem("Load starter data (only into empty tabs)", "loadStarterData")
+    .addItem("Set secret password", "setSecret")
+    .addItem("Set officer email", "setOfficerEmail")
     .addItem("Send test email to officer", "testEmail")
     .addToUi();
+}
+
+var DEFAULT_OFFICER_EMAIL = "smsventures17@gmail.com";
+
+/** One-time setup, can be run from the Apps Script editor (Run > setup). */
+function setup() {
+  var props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("OFFICER_EMAIL")) props.setProperty("OFFICER_EMAIL", DEFAULT_OFFICER_EMAIL);
+  var loaded = loadStarterRows_();
+  Logger.log("Setup done. Starter data: " + (loaded.join(", ") || "tabs already had data"));
+}
+
+function setSecret() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt("Vayal Kural secret password",
+    "Type the same secret password you put in Vercel (VAYAL_SECRET) and ElevenLabs (vayal_secret):",
+    ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK || !r.getResponseText().trim()) return;
+  PropertiesService.getScriptProperties().setProperty("VAYAL_SECRET", r.getResponseText().trim());
+  ui.alert("Secret password saved.");
+}
+
+function setOfficerEmail() {
+  var ui = SpreadsheetApp.getUi();
+  var cur = PropertiesService.getScriptProperties().getProperty("OFFICER_EMAIL") || "";
+  var r = ui.prompt("Officer email", "Who gets callback emails? (now: " + cur + ")", ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK || !r.getResponseText().trim()) return;
+  PropertiesService.getScriptProperties().setProperty("OFFICER_EMAIL", r.getResponseText().trim());
+  ui.alert("Officer email saved.");
 }
 
 var STARTER_URL = "https://raw.githubusercontent.com/SRAENCREATIONS/vayal-kural/main/sheet/starter_tabs/";
@@ -39,6 +71,11 @@ var STARTER_URL = "https://raw.githubusercontent.com/SRAENCREATIONS/vayal-kural/
 /** Fills Advisories and Deadlines from the project's starter files, but only
  *  when a tab has nothing below its header, so officer edits are never overwritten. */
 function loadStarterData() {
+  var loaded = loadStarterRows_();
+  SpreadsheetApp.getUi().alert(loaded.length ? "Loaded: " + loaded.join(", ") : "Nothing loaded: the tabs already have data.");
+}
+
+function loadStarterRows_() {
   createTabs();
   var ss = SpreadsheetApp.getActive();
   var loaded = [];
@@ -54,7 +91,7 @@ function loadStarterData() {
     sh.getRange(2, 1, out.length, head.length).setValues(out);
     loaded.push(name + " (" + out.length + " rows)");
   });
-  SpreadsheetApp.getUi().alert(loaded.length ? "Loaded: " + loaded.join(", ") : "Nothing loaded: the tabs already have data.");
+  return loaded;
 }
 
 function createTabs() {
